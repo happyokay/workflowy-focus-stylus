@@ -1,0 +1,367 @@
+/* ==UserStyle==
+@name         WorkFlowy 极简专注优化（开关版）
+@namespace    local
+@version      1.4.0
+@preprocessor stylus
+
+@var select   fontChoice       "1. 字体选择" {
+  "霞鹜文楷 GB 屏显": "wenkai",
+  "霞鹜975圆体": "yuan",
+  "MiSans 小米字体": "misans",
+  "系统默认": "default"
+}
+
+@var checkbox focusHeader      "2. 顶部栏淡化（悬停显现）" 1
+@var checkbox relaxedSpacing   "3. 舒展行高与节点呼吸感" 1
+@var checkbox softBullets      "4. 柔化小圆点（悬停加深）" 1
+@var checkbox pillTags         "5. 标签胶囊化（#tag / @tag）" 1
+@var checkbox truncateLinks    "6. 超长链接自动截断" 0
+@var checkbox warmPalette      "7. 暖调纸感护眼配色（会覆盖当前主题底色，仅建议浅色主题）" 0
+@var checkbox expandNotes      "8. 强制展开多行 Note 备注" 0
+@var checkbox cleanTimestamps  "9. 优化正文时间戳排版（等宽 12h 胶囊）" 1
+@var checkbox dimSidebar       "10. 左侧边栏淡化（悬停显现）" 0
+@var checkbox fadeAddButton    "11. 淡化列表底部 + 号（悬停显现）" 0
+@var checkbox polishedDetails  "12. 极简细滚动条 & 图片圆角" 0
+@var checkbox hideCalendarBar  "13. 隐藏 Today 日历条（悬停显现）" 1
+@var checkbox compactTopSpace  "14. 缩短顶部栏与大标题的间距" 1
+==/UserStyle== */
+
+/*
+  维护提示
+  - 只使用 WorkFlowy 的语义类名与稳定属性（.project / .name / .content / [data-ts] …），
+    不要使用随机哈希类名，它们会随 WorkFlowy 更新而失效。
+  - 第 9 项里各条规则的先后顺序是有意义的（同优先级时后写的覆盖先写的），
+    调整顺序前请先看注释。
+*/
+
+@-moz-document domain("workflowy.com") {
+
+  /* =========================================
+     基础修正：Today 大标题与日期胶囊水平对齐
+     （不依赖任何开关）
+     ========================================= */
+  .project.selected > .name .content time {
+    position: relative !important;
+    top: -2px !important;
+  }
+
+  /* =========================================
+     1. 字体选择
+     三种字体共用同一条规则；“系统默认”不输出任何规则
+     ========================================= */
+  font-stack = false;
+  if fontChoice == "wenkai" {
+    font-stack = unquote('"LXGW WenKai GB Screen", sans-serif');
+  } else if fontChoice == "yuan" {
+    font-stack = unquote('"霞鹜975圆体SC", sans-serif');
+  } else if fontChoice == "misans" {
+    font-stack = unquote('"MiSans", sans-serif');
+  }
+  if font-stack {
+    body, .page, .name, .content, .notes, input, textarea {
+      font-family: font-stack !important;
+    }
+  }
+
+  /* =========================================
+     2. 顶部栏淡化（悬停显现，遮挡滚动正文）
+     ========================================= */
+  if focusHeader {
+    .header > * {
+      opacity: 0.15 !important;
+      transition: opacity 0.25s ease !important;
+    }
+    .header:hover > *,
+    .header:focus-within > * {
+      opacity: 1 !important;
+    }
+  }
+
+  /* =========================================
+     3. 舒展行高与节点呼吸感（排除页面大标题）
+     ========================================= */
+  if relaxedSpacing {
+    .project:not(.selected) > .name > .content {
+      line-height: 1.75 !important;
+      padding-top: 3px !important;
+      padding-bottom: 3px !important;
+    }
+    .project:not(.selected) {
+      margin-top: 2px !important;
+    }
+  }
+
+  /* =========================================
+     4. 柔化小圆点（悬停加深）
+     ========================================= */
+  if softBullets {
+    .bullet {
+      opacity: 0.55 !important;
+      transition: opacity 0.2s ease !important;
+    }
+    .name:hover .bullet {
+      opacity: 1 !important;
+    }
+  }
+
+  /* =========================================
+     5. 标签胶囊化（#tag / @tag）
+     ========================================= */
+  if pillTags {
+    .contentTag {
+      background-color: rgba(128, 128, 128, 0.12) !important;
+      border-radius: 999px !important;
+      padding: 1px 8px !important;
+      font-size: 0.88em !important;
+      text-decoration: none !important;
+      transition: background-color 0.15s ease !important;
+    }
+    .contentTag:hover {
+      background-color: rgba(128, 128, 128, 0.22) !important;
+    }
+  }
+
+  /* =========================================
+     6. 超长链接自动截断
+     ========================================= */
+  if truncateLinks {
+    .contentLink {
+      display: inline-block !important;
+      max-width: 280px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      vertical-align: bottom !important;
+    }
+    .contentLink:hover {
+      max-width: none !important;
+    }
+  }
+
+  /* =========================================
+     7. 暖调纸感护眼配色
+     注意：开启后会无差别覆盖当前主题的底色与文字色，
+     使用深色主题时请保持关闭。
+     ========================================= */
+  if warmPalette {
+    body, .page, .header {
+      background-color: #FBFBF8 !important;
+      color: #2E2E2C !important;
+    }
+    .name .content {
+      color: #2E2E2C !important;
+    }
+  }
+
+  /* =========================================
+     8. 强制展开多行 Note 备注（自动撑开不重叠）
+     ========================================= */
+  if expandNotes {
+    .notes {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      padding-bottom: 4px !important;
+    }
+    .notes > .content {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+      white-space: pre-wrap !important;
+      display: block !important;
+      -webkit-line-clamp: unset !important;
+    }
+  }
+
+  /* =========================================
+     9. 优化正文时间戳排版（等宽 12h 胶囊 + 悬停看完整日期）
+
+     原理：带具体时刻的 <time starthour=".." startminute=".."> 把原文字号设为 0
+     藏起来，再用 ::before 按 attr() 重新拼出 “h:mm am/pm”。
+     两个自定义属性由下面的规则逐层改写：
+       --ap        am / pm 后缀（默认 am，12~23 点改为 pm）
+       --m-prefix  分钟补零前缀（默认空；个位数分钟为 "0"；整点无 startminute 属性为 "00"）
+     规则顺序：基础 → 胶囊 → ::before → 小时转换 → 分钟补零 → 悬停。
+     同优先级规则依赖先后顺序覆盖，请勿随意调换。
+     ========================================= */
+  if cleanTimestamps {
+    .project:not(.selected) .content time {
+      position: relative !important;
+      top: -2px !important;
+      font-variant-numeric: tabular-nums !important;
+      font-size: 0.88em !important;
+      opacity: 0.82 !important;
+      margin-right: 6px !important;
+      transition: opacity 0.15s ease !important;
+
+      /* 纯日期悬停时也恢复不透明 */
+      &:hover {
+        opacity: 1 !important;
+      }
+
+      /* 固定宽度的统一胶囊容器 */
+      &[starthour] {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 74px !important;
+        height: 22px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+        border-radius: 999px !important;
+        background-color: rgba(128, 128, 128, 0.22) !important;
+        font-size: 0 !important;
+        vertical-align: middle !important;
+        --m-prefix: "";
+        --ap: " am";
+      }
+
+      /* 绝对定位铺满胶囊，确保文字水平与垂直严格居中 */
+      &[starthour]::before {
+        content: attr(starthour) ":" var(--m-prefix) attr(startminute) var(--ap) !important;
+        position: absolute !important;
+        inset: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding-top: 1px !important;
+        font-size: 13px !important;
+        line-height: 1 !important;
+      }
+
+      /* 0 点显示为 12:xx am */
+      &[starthour="0"]::before {
+        content: "12:" var(--m-prefix) attr(startminute) var(--ap) !important;
+      }
+
+      /* 12~23 点切换为 pm */
+      for h in 12..23 {
+        &[starthour={'"' + h + '"'}] {
+          --ap: " pm";
+        }
+      }
+
+      /* 13~23 点显示为 1~11 */
+      for h in 13..23 {
+        &[starthour={'"' + h + '"'}]::before {
+          content: s('"%s:"', h - 12) var(--m-prefix) attr(startminute) var(--ap) !important;
+        }
+      }
+
+      /* 个位数分钟补 0，整点（无 startminute 属性）补 00 */
+      for m in 0..9 {
+        &[starthour][startminute={'"' + m + '"'}] {
+          --m-prefix: "0";
+        }
+      }
+      &[starthour]:not([startminute]) {
+        --m-prefix: "00";
+      }
+
+      /* 鼠标悬停时展开显示完整日期 */
+      &[starthour]:hover {
+        width: auto !important;
+        padding: 1px 8px 0 8px !important;
+        font-size: 0.88em !important;
+        white-space: nowrap !important;
+        opacity: 1 !important;
+        background-color: rgba(128, 128, 128, 0.28) !important;
+      }
+      &[starthour]:hover::before {
+        display: none !important;
+      }
+    }
+  }
+
+  /* =========================================
+     10. 左侧边栏淡化（悬停显现）
+     ========================================= */
+  if dimSidebar {
+    .sidebar,
+    .leftBar {
+      opacity: 0.35 !important;
+      transition: opacity 0.25s ease !important;
+    }
+    .sidebar:hover,
+    .leftBar:hover,
+    .sidebar:focus-within,
+    .leftBar:focus-within {
+      opacity: 1 !important;
+    }
+  }
+
+  /* =========================================
+     11. 淡化列表底部 + 号（悬停显现）
+     ========================================= */
+  if fadeAddButton {
+    .addChildButton,
+    .addButton {
+      opacity: 0.1 !important;
+      transition: opacity 0.2s ease !important;
+    }
+    .addChildButton:hover,
+    .addButton:hover {
+      opacity: 0.9 !important;
+    }
+  }
+
+  /* =========================================
+     12. 极简细滚动条 & 图片圆角
+     ========================================= */
+  if polishedDetails {
+    *::-webkit-scrollbar {
+      width: 6px !important;
+      height: 6px !important;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent !important;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(128, 128, 128, 0.25) !important;
+      border-radius: 999px !important;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background: rgba(128, 128, 128, 0.45) !important;
+    }
+    .page img {
+      border-radius: 8px !important;
+    }
+  }
+
+  /* =========================================
+     13. 隐藏 Today 日历条（悬停显现）
+     ========================================= */
+  if hideCalendarBar {
+    .page div:has([data-ts]):not(:has(.name)):not(:has(.children)):not(:has(.project)) {
+      opacity: 0 !important;
+      min-height: 0 !important;
+      max-height: 14px !important;
+      overflow-y: hidden !important;
+      transition: opacity 0.25s ease, max-height 0.25s ease !important;
+
+      &:hover,
+      &:focus-within,
+      &:hover div:has([data-ts]),
+      &:focus-within div:has([data-ts]) {
+        opacity: 1 !important;
+        max-height: 120px !important;
+      }
+    }
+  }
+
+  /* =========================================
+     14. 缩短顶部栏与大标题的间距
+     ========================================= */
+  if compactTopSpace {
+    .page {
+      padding-top: 56px !important;
+      margin-top: 0 !important;
+    }
+    .project.selected {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+  }
+
+}
+
